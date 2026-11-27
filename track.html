@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAAF | رفّ - متابعة الطلب</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .track-container {
+            max-width: 720px;
+            margin: 30px auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .track-search-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .track-search-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .track-card {
+            margin-top: 22px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+        .auto-reply-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-right: 4px solid #16a34a;
+            background: #f0fdf4;
+            border-radius: 6px;
+        }
+        .admin-reply-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-right: 4px solid #2563eb;
+            background: #eff6ff;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-name">RAAF | رفّ</div>
+        <nav class="main-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="books.html">الفئات</a>
+            <a href="cart.html">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html">إتمام الطلب</a>
+            <a href="track.html" class="active">متابعة طلبي</a>
+            <a href="admin.html">الإدارة</a>
+        </nav>
+    </header>
+    <main>
+        <div class="section-banner">
+            <h2>متابعة حالة الطلب والردود</h2>
+            <p>ابحث برقم الطلب أو رقم الهاتف للاطلاع على حالة الطلب والرد الآلي ورد الإدارة</p>
+        </div>
+        <section class="track-container">
+            <div class="track-search-row">
+                <input type="text" id="track-query" placeholder="أدخل رقم الطلب (مثل RAAF-1234) أو رقم الهاتف">
+                <button type="button" id="track-btn" class="browse-btn">بحث</button>
+            </div>
+            <div id="track-results"></div>
+        </section>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+    <script>
+        async function searchOrders() {
+            const inputEl = document.getElementById("track-query");
+            const resultsEl = document.getElementById("track-results");
+            const rawQuery = inputEl.value.trim();
+
+            if (!rawQuery) {
+                resultsEl.innerHTML = "<p>يرجى إدخال رقم الطلب أو رقم الهاتف.</p>";
+                return;
+            }
+
+            resultsEl.innerHTML = "<p>جاري البحث عن الطلب...</p>";
+
+            let matchedOrders = [];
+
+            if (typeof db !== "undefined" && db) {
+                try {
+                    const upperCode = rawQuery.toUpperCase();
+                    const codeSnap = await db.collection("orders").where("orderCode", "==", upperCode).get();
+                    codeSnap.forEach(doc => matchedOrders.push({ id: doc.id, ...doc.data() }));
+
+                    if (matchedOrders.length === 0) {
+                        const phoneSnap = await db.collection("orders").where("phone", "==", rawQuery).get();
+                        phoneSnap.forEach(doc => matchedOrders.push({ id: doc.id, ...doc.data() }));
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            if (matchedOrders.length === 0) {
+                const localOrders = JSON.parse(localStorage.getItem("raffOrders")) || [];
+                matchedOrders = localOrders.filter(
+                    o =>
+                        String(o.orderCode || "").toUpperCase() === rawQuery.toUpperCase() ||
+                        String(o.phone || "").trim() === rawQuery
+                );
+            }
+
+            if (matchedOrders.length === 0) {
+                resultsEl.innerHTML = "<p>لم يتم العثور على طلب مطابق.</p>";
+                return;
+            }
+
+            resultsEl.innerHTML = matchedOrders.map(order => {
+                const totalFormatted = Number(order.total || 0).toLocaleString() + " جنيه";
+                const adminReplyHtml = order.adminReply
+                    ? '<div class="admin-reply-box"><strong>رد إدارة المتجر:</strong><p>' + order.adminReply + '</p></div>'
+                    : '<p>لم يتم إضافة رد يدوي من الإدارة بعد.</p>';
+
+                return (
+                    '<div class="track-card">' +
+                    '<p><strong>رقم الطلب:</strong> ' + order.orderCode + '</p>' +
+                    '<p><strong>حالة الطلب:</strong> ' + (order.status || "قيد المراجعة") + '</p>' +
+                    '<p><strong>الاسم:</strong> ' + order.name + '</p>' +
+                    '<p><strong>الكتب:</strong> ' + order.items + '</p>' +
+                    '<p><strong>الإجمالي:</strong> ' + totalFormatted + '</p>' +
+                    '<div class="auto-reply-box"><strong>الرد الآلي الفوري:</strong><p>' + (order.autoReply || "") + '</p></div>' +
+                    adminReplyHtml +
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("track-btn").addEventListener("click", searchOrders);
+            document.getElementById("track-query").addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    searchOrders();
+                }
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            const codeFromUrl = params.get("code");
+            if (codeFromUrl) {
+                document.getElementById("track-query").value = codeFromUrl;
+                searchOrders();
+            }
+        });
+    </script>
+</body>
+</html>
+

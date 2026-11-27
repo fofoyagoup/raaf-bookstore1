@@ -33,7 +33,6 @@ function updateCartCount() {
 function addToCart(bookName, price) {
     const cleanPrice = Number(price);
     const existingItem = cart.find(item => item.name === bookName);
-
     if (existingItem) {
         existingItem.quantity += 1;
     } else {
@@ -43,7 +42,6 @@ function addToCart(bookName, price) {
             quantity: 1
         });
     }
-
     saveCart();
     updateCartCount();
     renderCart();
@@ -54,11 +52,8 @@ function addToCart(bookName, price) {
 function renderCart() {
     const cartItemsContainer = document.getElementById("cart-items");
     const totalPriceElement = document.getElementById("cart-total");
-
     if (!cartItemsContainer) return;
-
     cartItemsContainer.innerHTML = "";
-
     if (cart.length === 0) {
         cartItemsContainer.innerHTML =
             '<div class="empty-cart">' +
@@ -68,13 +63,10 @@ function renderCart() {
         if (totalPriceElement) totalPriceElement.textContent = "0 جنيه";
         return;
     }
-
     let total = 0;
-
     cart.forEach((item, index) => {
         const itemSubtotal = Number(item.price) * Number(item.quantity);
         total += itemSubtotal;
-
         const row = document.createElement("div");
         row.className = "cart-item-card";
         row.innerHTML =
@@ -93,7 +85,6 @@ function renderCart() {
             '</div>';
         cartItemsContainer.appendChild(row);
     });
-
     if (totalPriceElement) {
         totalPriceElement.textContent = total.toLocaleString() + " جنيه";
     }
@@ -123,51 +114,69 @@ function renderCheckoutSummary() {
     const countEl = document.getElementById("checkout-count");
     const totalEl = document.getElementById("checkout-total");
     if (!countEl || !totalEl) return;
-
     const totalItems = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
     const totalPrice = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
-
     countEl.textContent = totalItems;
     totalEl.textContent = totalPrice.toLocaleString() + " جنيه";
 }
 
+function generateOrderCode() {
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    return "RAAF-" + randomNum;
+}
+
+function buildAutoReplyMessage(name, orderCode, totalFormatted, paymentMethod) {
+    return (
+        "مرحباً " + name + "، تم استلام طلبك بنجاح في متجر RAAF | رفّ برقم (" +
+        orderCode + ") بإجمالي (" + totalFormatted + ") وطريقة الدفع (" +
+        paymentMethod + "). حالة الطلب الحالية: قيد المراجعة، وسيتم إشعارك بأي تحديث أو رد من الإدارة عبر صفحة متابعة الطلب."
+    );
+}
+
 async function submitOrder(event) {
     event.preventDefault();
-
     if (cart.length === 0) {
         alert("السلة فارغة! أضيفي كتباً أولاً من صفحة الفئات.");
-        return;
-    }
-
-    if (!db) {
-        alert("تعذر الاتصال بقاعدة بيانات Firebase. تحققي من تحميل مكتبات Firebase والاتصال بالإنترنت.");
         return;
     }
 
     const name = document.getElementById("customer-name").value.trim();
     const phone = document.getElementById("customer-phone").value.trim();
     const address = document.getElementById("customer-address").value.trim();
-    const paymentMethod = document.getElementById("payment-method").value;
+    const paymentSelect = document.getElementById("payment-method");
+    const paymentMethod = paymentSelect ? paymentSelect.value : "غير محدد";
+
     const totalPrice = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+    const totalFormatted = totalPrice.toLocaleString() + " جنيه";
     const orderedItems = cart.map(item => item.name + " (" + item.quantity + ")").join("، ");
+    const orderCode = generateOrderCode();
+    const autoReply = buildAutoReplyMessage(name, orderCode, totalFormatted, paymentMethod);
+    const status = "قيد المراجعة";
 
     const orderData = {
-        orderCode: "ORD-" + Date.now(),
+        orderCode: orderCode,
         name: name,
         phone: phone,
         address: address,
         paymentMethod: paymentMethod,
         items: orderedItems,
         total: totalPrice,
+        status: status,
+        autoReply: autoReply,
+        adminReply: "",
         createdAt: new Date().toISOString()
     };
 
-    try {
-        await db.collection("orders").add(orderData);
-    } catch (err) {
-        console.error(err);
-        alert("حدث خطأ أثناء حفظ الطلب في قاعدة البيانات. حاولي مرة أخرى.");
-        return;
+    const orders = JSON.parse(localStorage.getItem("raffOrders")) || [];
+    orders.push(orderData);
+    localStorage.setItem("raffOrders", JSON.stringify(orders));
+
+    if (db) {
+        try {
+            await db.collection("orders").add(orderData);
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     cart = [];
@@ -180,11 +189,14 @@ async function submitOrder(event) {
     confirmBox.style.display = "block";
     confirmBox.innerHTML =
         '<h3>تم تأكيد طلبك بنجاح!</h3>' +
+        '<p><strong>رقم الطلب:</strong> ' + orderCode + '</p>' +
+        '<p><strong>الحالة:</strong> ' + status + '</p>' +
         '<p><strong>الاسم:</strong> ' + name + '</p>' +
-        '<p><strong>طريقة الدفع:</strong> ' + paymentMethod + '</p>' +
         '<p><strong>الكتب:</strong> ' + orderedItems + '</p>' +
-        '<p><strong>الإجمالي:</strong> ' + totalPrice.toLocaleString() + ' جنيه</p>' +
-        '<a href="books.html" class="browse-btn">العودة إلى الفئات</a>';
+        '<p><strong>الإجمالي:</strong> ' + totalFormatted + '</p>' +
+        '<p><strong>الرد الآلي الفوري:</strong> ' + autoReply + '</p>' +
+        '<a href="track.html?code=' + encodeURIComponent(orderCode) + '" class="browse-btn">متابعة الطلب والردود</a>' +
+        ' <a href="books.html" class="browse-btn">العودة إلى الفئات</a>';
 }
 
 function searchBooksFromHome() {
@@ -203,10 +215,8 @@ function filterBooks(query) {
     const columns = document.querySelectorAll(".books-list-column");
     const statusEl = document.getElementById("search-status");
     if (!cards.length) return;
-
     const cleanQuery = query.trim().toLowerCase();
     let visibleCount = 0;
-
     cards.forEach(card => {
         const text = card.textContent.toLowerCase();
         if (cleanQuery === "" || text.includes(cleanQuery)) {
@@ -216,12 +226,10 @@ function filterBooks(query) {
             card.style.display = "none";
         }
     });
-
     columns.forEach(col => {
         const visibleCardsInCol = Array.from(col.querySelectorAll(".book-card")).filter(c => c.style.display !== "none");
         col.style.display = visibleCardsInCol.length > 0 ? "flex" : "none";
     });
-
     if (statusEl) {
         if (cleanQuery === "") {
             statusEl.textContent = "";
@@ -248,7 +256,6 @@ document.addEventListener("DOMContentLoaded", function () {
     updateCartCount();
     renderCart();
     renderCheckoutSummary();
-
     const params = new URLSearchParams(window.location.search);
     const searchQuery = params.get("search");
     if (searchQuery) {

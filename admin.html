@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAAF | رفّ - لوحة الإدارة</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-box, .admin-panel {
+            max-width: 880px;
+            margin: 30px auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .admin-order-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+            background: #f8fafc;
+        }
+        .admin-controls {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .admin-controls select,
+        .admin-controls textarea,
+        .admin-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-name">RAAF | رفّ</div>
+        <nav class="main-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="books.html">الفئات</a>
+            <a href="cart.html">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html">إتمام الطلب</a>
+            <a href="track.html">متابعة طلبي</a>
+            <a href="admin.html" class="active">الإدارة</a>
+        </nav>
+    </header>
+    <main>
+        <div class="section-banner">
+            <h2>لوحة إدارة الطلبات والردود</h2>
+            <p>استعراض الطلبات الواردة، تحديث حالتها، وإرسال الردود اليدوية للعملاء</p>
+        </div>
+
+        <section id="admin-login" class="admin-box">
+            <h3>تسجيل دخول الإدارة</h3>
+            <input type="password" id="admin-password" placeholder="أدخل كلمة المرور">
+            <button type="button" id="admin-login-btn" class="browse-btn" style="margin-top: 12px;">دخول</button>
+            <p id="admin-login-msg"></p>
+        </section>
+
+        <section id="admin-panel" class="admin-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>الطلبات الواردة</h3>
+                <button type="button" id="refresh-orders-btn" class="browse-btn">تحديث القائمة</button>
+            </div>
+            <div id="admin-orders-list"></div>
+        </section>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const ADMIN_PASS = "raaf2026";
+        let currentOrders = [];
+
+        async function fetchAdminOrders() {
+            const listEl = document.getElementById("admin-orders-list");
+            listEl.innerHTML = "<p>جاري تحميل الطلبات...</p>";
+            currentOrders = [];
+
+            if (typeof db !== "undefined" && db) {
+                try {
+                    const snap = await db.collection("orders").orderBy("createdAt", "desc").get();
+                    snap.forEach(doc => {
+                        currentOrders.push({ docId: doc.id, ...doc.data() });
+                    });
+                } catch (err) {
+                    const snap = await db.collection("orders").get();
+                    snap.forEach(doc => {
+                        currentOrders.push({ docId: doc.id, ...doc.data() });
+                    });
+                }
+            }
+
+            if (currentOrders.length === 0) {
+                const localOrders = JSON.parse(localStorage.getItem("raffOrders")) || [];
+                currentOrders = localOrders.map((o, idx) => ({ ...o, localIndex: idx }));
+            }
+
+            renderAdminOrders();
+        }
+
+        function renderAdminOrders() {
+            const listEl = document.getElementById("admin-orders-list");
+            if (!currentOrders.length) {
+                listEl.innerHTML = "<p>لا توجد طلبات واردة حالياً.</p>";
+                return;
+            }
+
+            listEl.innerHTML = currentOrders.map((order, i) => {
+                const currentStatus = order.status || "قيد المراجعة";
+                const totalFormatted = Number(order.total || 0).toLocaleString() + " جنيه";
+
+                return (
+                    '<div class="admin-order-card">' +
+                    '<p><strong>رقم الطلب:</strong> ' + order.orderCode + ' | <strong>الحالة الحالية:</strong> ' + currentStatus + '</p>' +
+                    '<p><strong>العميل:</strong> ' + order.name + ' | <strong>الهاتف:</strong> ' + order.phone + ' | <strong>العنوان:</strong> ' + (order.address || "") + '</p>' +
+                    '<p><strong>الكتب:</strong> ' + order.items + ' | <strong>الإجمالي:</strong> ' + totalFormatted + '</p>' +
+                    '<p><strong>الرد الآلي:</strong> ' + (order.autoReply || "") + '</p>' +
+                    '<div class="admin-controls">' +
+                    '<div>' +
+                    '<label>حالة الطلب:</label>' +
+                    '<select id="status-' + i + '">' +
+                    '<option value="قيد المراجعة"' + (currentStatus === "قيد المراجعة" ? " selected" : "") + '>قيد المراجعة</option>' +
+                    '<option value="تم تأكيد الطلب"' + (currentStatus === "تم تأكيد الطلب" ? " selected" : "") + '>تم تأكيد الطلب</option>' +
+                    '<option value="جاهز للاستلام"' + (currentStatus === "جاهز للاستلام" ? " selected" : "") + '>جاهز للاستلام</option>' +
+                    '<option value="مكتمل"' + (currentStatus === "مكتمل" ? " selected" : "") + '>مكتمل</option>' +
+                    '<option value="مرفوض"' + (currentStatus === "مرفوض" ? " selected" : "") + '>مرفوض</option>' +
+                    '</select>' +
+                    '</div>' +
+                    '<div>' +
+                    '<label>الرد اليدوي للعميل:</label>' +
+                    '<textarea id="reply-' + i + '" rows="2" placeholder="اكتب رد الإدارة هنا...">' + (order.adminReply || "") + '</textarea>' +
+                    '</div>' +
+                    '</div>' +
+                    '<button type="button" class="browse-btn" style="margin-top: 12px;" onclick="saveOrderUpdate(' + i + ')">حفظ الحالة والرد</button>' +
+                    '</div>'
+                );
+            }).join("");
+        }
+
+        async function saveOrderUpdate(index) {
+            const order = currentOrders[index];
+            if (!order) return;
+
+            const newStatus = document.getElementById("status-" + index).value;
+            const newReply = document.getElementById("reply-" + index).value.trim();
+
+            if (order.docId && typeof db !== "undefined" && db) {
+                try {
+                    await db.collection("orders").doc(order.docId).update({
+                        status: newStatus,
+                        adminReply: newReply
+                    });
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            const localOrders = JSON.parse(localStorage.getItem("raffOrders")) || [];
+            const updatedLocal = localOrders.map(item => {
+                if (item.orderCode === order.orderCode) {
+                    return { ...item, status: newStatus, adminReply: newReply };
+                }
+                return item;
+            });
+            localStorage.setItem("raffOrders", JSON.stringify(updatedLocal));
+
+            alert("تم حفظ الحالة والرد بنجاح للطلب " + order.orderCode);
+            fetchAdminOrders();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("admin-login-btn").addEventListener("click", function () {
+                const passInput = document.getElementById("admin-password").value;
+                const msgEl = document.getElementById("admin-login-msg");
+                if (passInput === ADMIN_PASS) {
+                    document.getElementById("admin-login").style.display = "none";
+                    document.getElementById("admin-panel").style.display = "block";
+                    fetchAdminOrders();
+                } else {
+                    msgEl.textContent = "كلمة المرور غير صحيحة.";
+                }
+            });
+
+            document.getElementById("refresh-orders-btn").addEventListener("click", fetchAdminOrders);
+        });
+    </script>
+</body>
+</html>
+
