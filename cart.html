@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة المشتريات | رف RAFF</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="brand-name">رف | RAFF</div>
+        <nav class="main-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="books.html">الفئات</a>
+            <a href="cart.html" class="active">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html">إتمام الطلب</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="section-banner">
+            <h2>سلة المشتريات</h2>
+            <p>راجع الكتب المختارة قبل إتمام الطلب</p>
+        </div>
+
+        <section class="cart-section">
+            <div id="cart-items"></div>
+
+            <div class="cart-summary">
+                <h3>الإجمالي الكلي: <span id="cart-total">0 جنيه</span></h3>
+                <a href="checkout.html" class="checkout-link-btn">متابعة إلى إتمام الطلب</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

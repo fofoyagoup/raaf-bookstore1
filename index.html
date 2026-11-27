@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الفئات الجامعية | RAFF - رفّ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-name">RAAF | رفّ</div>
+        <nav class="main-nav">
+            <a href="index.html" class="active">الرئيسية</a>
+            <a href="books.html">الفئات</a>
+            <a href="cart.html">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html">إتمام الطلب</a>
+        </nav>
+    </header>
+
+    <div class="banner-container">
+        <img src="banner.png" alt="شعار رفّ" class="logo">
+    </div>
+
+    <main>
+        <h1>أهلاً بك في رفّ</h1>
+        <p>متجرك الجامعي لبيع وشراء وتبادل الكتب والمراجع الجامعية</p>
+        <div class="search-box">
+            <input type="text" id="home-search-input" placeholder="ابحث عن مرجعك الجامعي..." onkeydown="if(event.key==='Enter') searchBooksFromHome()">
+            <button type="button" onclick="searchBooksFromHome()">بحث</button>
+        </div>
+        <a href="books.html" class="browse-btn">تصفح الفئات</a>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

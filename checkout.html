@@ -1,0 +1,70 @@
+ِ<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAAF | رفّ - إتمام الطلب</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-name">RAAF | رفّ</div>
+        <nav class="main-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="books.html">الفئات</a>
+            <a href="cart.html">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html" class="active">إتمام الطلب</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="section-banner">
+            <h2>إتمام الطلب</h2>
+            <p>أدخل بياناتك وطريقة الدفع لتأكيد طلب الكتب والمراجع الجامعية</p>
+        </div>
+
+        <section class="checkout-section">
+            <form id="checkout-form" class="checkout-card" onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <label for="customer-name">الاسم الكامل</label>
+                    <input type="text" id="customer-name" required placeholder="أدخل اسمك الكامل">
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-phone">رقم الهاتف</label>
+                    <input type="tel" id="customer-phone" required placeholder="أدخل رقم الهاتف">
+                </div>
+
+                <div class="form-group">
+                    <label for="customer-address">العنوان / الجامعة</label>
+                    <input type="text" id="customer-address" required placeholder="أدخل العنوان أو اسم الجامعة">
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-method">طريقة الدفع</label>
+                    <select id="payment-method" required>
+                        <option value="">اختر طريقة الدفع</option>
+                        <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+                        <option value="تحويل بنكي (بنكك)">تحويل بنكي (بنكك)</option>
+                        <option value="تطبيق دفع إلكتروني">تطبيق دفع إلكتروني</option>
+                    </select>
+                </div>
+
+                <div class="checkout-summary-box">
+                    <p>عدد الكتب: <strong id="checkout-count">0</strong></p>
+                    <p>الإجمالي المطلوب: <strong id="checkout-total">0 جنيه</strong></p>
+                </div>
+
+                <button type="submit" class="submit-order-btn">تأكيد الطلب</button>
+            </form>
+
+            <div id="order-confirmation" class="order-confirmation" style="display: none;"></div>
+        </section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+

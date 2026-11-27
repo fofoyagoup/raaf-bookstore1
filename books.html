@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAAF | رفّ - الفئات</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand-name">RAAF | رفّ</div>
+        <nav class="main-nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="books.html" class="active">الفئات</a>
+            <a href="cart.html">السلة (<span id="cart-count">0</span>)</a>
+            <a href="checkout.html">إتمام الطلب</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="section-banner">
+            <h2>فئات التخصصات الجامعية</h2>
+            <p>اختر التخصص والمرجع المناسب من مجموعتنا المميزة</p>
+            <div class="search-box category-search">
+                <input type="text" id="category-search-input" placeholder="ابحث باسم المرجع أو التخصص..." oninput="filterBooks(this.value)">
+                <button type="button" onclick="clearSearch()">عرض الكل</button>
+            </div>
+        </div>
+
+        <div id="search-status" class="search-status"></div>
+
+        <div class="three-lists-wrapper">
+            <div class="books-list-column">
+                <h3 class="list-heading">تخصص نظم المعلومات</h3>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book1.jpg" alt="نظم المعلومات">
+                    </div>
+                    <div class="book-info">
+                        <h3>نظم المعلومات</h3>
+                        <p>كتب تخصص نظم المعلومات</p>
+                        <strong>15,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('نظم المعلومات', 15000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book2.jpg" alt="قواعد البيانات">
+                    </div>
+                    <div class="book-info">
+                        <h3>قواعد البيانات</h3>
+                        <p>كتب قواعد البيانات</p>
+                        <strong>12,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('قواعد البيانات', 12000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book3.jpg" alt="أساسيات البرمجة">
+                    </div>
+                    <div class="book-info">
+                        <h3>أساسيات البرمجة</h3>
+                        <p>كتب البرمجة وتطوير الأنظمة</p>
+                        <strong>18,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('أساسيات البرمجة', 18000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book4.jpg" alt="شبكات الحاسوب">
+                    </div>
+                    <div class="book-info">
+                        <h3>شبكات الحاسوب</h3>
+                        <p>مراجع الشبكات والاتصالات</p>
+                        <strong>14,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('شبكات الحاسوب', 14000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book5.jpg" alt="هندسة البرمجيات">
+                    </div>
+                    <div class="book-info">
+                        <h3>هندسة البرمجيات</h3>
+                        <p>تحليل وتصميم النظم والبرمجيات</p>
+                        <strong>16,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('هندسة البرمجيات', 16000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="book6.jpg" alt="الذكاء الاصطناعي">
+                    </div>
+                    <div class="book-info">
+                        <h3>الذكاء الاصطناعي</h3>
+                        <p>أساسيات الذكاء الاصطناعي وتعلم الآلة</p>
+                        <strong>20,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('الذكاء الاصطناعي', 20000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="books-list-column">
+                <h3 class="list-heading">تخصص تقانة علوم الحاسوب</h3>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs1.png" alt="مفاهيم نظم التشغيل ">
+                    </div>
+                    <div class="book-info">
+                        <h3>نظم التشغيل</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>15,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('نظم التشغيل - علوم الحاسوب', 15000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs2.jpg" alt="نظم قواعد البيانات">
+                    </div>
+                    <div class="book-info">
+                        <h3>نظم قواعد البيانات</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>14,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('نظم قواعد البيانات - علوم الحاسوب', 14000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs3.jpg" alt="تجارة الكترونية">
+                    </div>
+                    <div class="book-info">
+                        <h3>تجارة الكترونية</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>13,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('تجارة الكترونية - علوم الحاسوب', 13000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs4.jpg" alt="بايثون">
+                    </div>
+                    <div class="book-info">
+                        <h3>بايثون</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>17,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('بايثون - علوم الحاسوب', 17000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs5.jpg" alt="جافا">
+                    </div>
+                    <div class="book-info">
+                        <h3>جافا</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>16,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('جافا - علوم الحاسوب', 16000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="cs6.png" alt="C++">
+                    </div>
+                    <div class="book-info">
+                        <h3>C++</h3>
+                        <p>مراجع تخصص تقانة علوم الحاسوب</p>
+                        <strong>16,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('C++ - علوم الحاسوب', 16000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="books-list-column">
+                <h3 class="list-heading">تخصص تقانة المعلومات</h3>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it1.png" alt="نظم التشغيل">
+                    </div>
+                    <div class="book-info">
+                        <h3>نظم التشغيل</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>15,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('نظم التشغيل - تقانة المعلومات', 15000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it2.jpg" alt="بايثون">
+                    </div>
+                    <div class="book-info">
+                        <h3>بايثون</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>17,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('بايثون - تقانة المعلومات', 17000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it3.png" alt="لغة السي">
+                    </div>
+                    <div class="book-info">
+                        <h3>لغة السي</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>14,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('لغة السي - تقانة المعلومات', 14000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it4.jpg" alt="جافا">
+                    </div>
+                    <div class="book-info">
+                        <h3>جافا</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>16,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('جافا - تقانة المعلومات', 16000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it5.jpg" alt="فوتشوب">
+                    </div>
+                    <div class="book-info">
+                        <h3>فوتشوب</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>13,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('فوتشوب - تقانة المعلومات', 13000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="it6.jpg" alt="تجارة الكترونية">
+                    </div>
+                    <div class="book-info">
+                        <h3>تجارة الكترونية</h3>
+                        <p>مراجع تخصص تقانة المعلومات</p>
+                        <strong>13,000 جنيه</strong>
+                        <button type="button" onclick="addToCart('تجارة الكترونية - تقانة المعلومات', 13000)">أضف إلى السلة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
