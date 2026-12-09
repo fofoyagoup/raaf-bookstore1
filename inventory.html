@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>	
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة المخزون | RAAF رفّ</title>
+  <style>
+    :root {
+      --primary: #5c3d2e;
+      --primary-dark: #3e2723;
+      --accent: #b85c38;
+      --bg: #f9f6f2;
+      --card: #ffffff;
+      --text: #2c2420;
+      --muted: #7a6f68;
+      --border: #e5ddd5;
+      --success: #2e7d32;
+      --warning: #ed6c02;
+      --danger: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 36, 32, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .login-box {
+      background: var(--card);
+      padding: 32px 24px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-box h2 {
+      margin: 0 0 8px;
+      color: var(--primary);
+    }
+
+    .login-box p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .stat-card strong {
+      font-size: 26px;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card h3 {
+      margin: 0 0 16px;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 300px;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      background: #f3ece4;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-ok {
+      background: #e8f5e9;
+      color: var(--success);
+    }
+
+    .badge-low {
+      background: #fff3e0;
+      color: var(--warning);
+    }
+
+    .badge-out {
+      background: #ffebee;
+      color: var(--danger);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-controls button {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f5efe8;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .qty-val {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    #statusToast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h2>إدارة المخزون | RAAF</h2>
+      <p>أدخلي كلمة مرور الإدارة للوصول إلى سجل الكتب والمخزون</p>
+      <input type="password" id="adminPassInput" placeholder="كلمة المرور" />
+      <button class="btn" style="width:100%" onclick="checkLogin()">دخول</button>
+      <p id="loginError" style="color:#c62828; margin-top:10px; display:none;">كلمة المرور غير صحيحة</p>
+    </div>
+  </div>
+
+  <header>
+    <h1>إدارة المخزون — RAAF | رفّ</h1>
+    <div class="nav-links">
+      <a href="index.html">المتجر الرئيسي</a>
+      <a href="admin.html">إدارة الطلبات</a>
+      <a href="track.html">تتبع الطلبات</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>إجمالي عناوين الكتب</span>
+        <strong id="totalTitles">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>إجمالي النسخ في المخزون</span>
+        <strong id="totalCopies">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>كتب قاربت على النفاد</span>
+        <strong id="lowStockCount" style="color: var(--warning);">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>كتب نافدة</span>
+        <strong id="outOfStockCount" style="color: var(--danger);">0</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>إضافة كتاب جديد إلى المخزون</h3>
+      <form id="addBookForm" class="form-grid">
+        <div class="form-group">
+          <label>رمز الكتاب</label>
+          <input type="text" id="bookCode" placeholder="BK-101" required />
+        </div>
+        <div class="form-group">
+          <label>عنوان الكتاب</label>
+          <input type="text" id="bookTitle" placeholder="اسم الكتاب" required />
+        </div>
+        <div class="form-group">
+          <label>المؤلف</label>
+          <input type="text" id="bookAuthor" placeholder="اسم المؤلف" required />
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <select id="bookCategory">
+            <option value="روايات وأدب">روايات وأدب</option>
+            <option value="تطوير الذات">تطوير الذات</option>
+            <option value="تقنية وبرمجة">تقنية وبرمجة</option>
+            <option value="تاريخ وفكر">تاريخ وفكر</option>
+            <option value="كتب علمية">كتب علمية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>السعر</label>
+          <input type="number" id="bookPrice" min="0" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="form-group">
+          <label>الكمية المتوفرة</label>
+          <input type="number" id="bookQty" min="0" placeholder="10" required />
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-accent" style="width:100%">حفظ في المخزون</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="table-header">
+        <h3 style="margin:0">قائمة الكتب والكميات المتوفرة</h3>
+        <input type="text" id="searchBox" class="search-input" placeholder="ابحثي بالعنوان، المؤلف، أو الرمز..." oninput="renderTable()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرمز</th>
+              <th>عنوان الكتاب</th>
+              <th>المؤلف</th>
+              <th>التصنيف</th>
+              <th>السعر</th>
+              <th>الكمية</th>
+              <th>حالة المخزون</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody">
+            <tr>
+              <td colspan="8" style="text-align:center; color:var(--muted);">جاري تحميل بيانات المخزون...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusToast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIZaSyAwgH0n4RfVpdteEVSa7wEHKuKQoWgNqfQ",
+      authDomain: "raff-bookstore.firebaseapp.com",
+      projectId: "raff-bookstore",
+      storageBucket: "raff-bookstore.appspot.com",
+      messagingSenderId: "448632231426",
+      appId: "1:448632231426:web:3863759c7feb82b0f6791b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const inventoryRef = db.collection("inventory");
+
+    let allBooks = [];
+
+    function checkLogin() {
+      const pass = document.getElementById("adminPassInput").value.trim();
+      if (pass === "raaf2026") {
+        document.getElementById("loginOverlay").style.display = "none";
+        sessionStorage.setItem("raaf_admin_auth", "true");
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    if (sessionStorage.getItem("raaf_admin_auth") === "true") {
+      document.getElementById("loginOverlay").style.display = "none";
+    }
+
+    document.getElementById("adminPassInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") checkLogin();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("statusToast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2500);
+    }
+
+    async function seedDefaultBooksIfEmpty() {
+      const snap = await inventoryRef.limit(1).get();
+      if (snap.empty) {
+        const defaults = [
+          { code: "BK-101", title: "فن اللامبالاة", author: "مارك مانسون", category: "تطوير الذات", price: 45, quantity: 18 },
+          { code: "BK-102", title: "العادات الذرية", author: "جيمس كلير", category: "تطوير الذات", price: 55, quantity: 12 },
+          { code: "BK-103", title: "أرض زيكولا", author: "عمرو عبد الحميد", category: "روايات وأدب", price: 40, quantity: 4 },
+          { code: "BK-104", title: "مقدمة في الخوارزميات", author: "توماس كورمين", category: "تقنية وبرمجة", price: 90, quantity: 7 },
+          { code: "BK-105", title: "البداية والنهاية", author: "ابن كثير", category: "تاريخ وفكر", price: 120, quantity: 0 }
+        ];
+        const batch = db.batch();
+        defaults.forEach((b) => {
+          const docRef = inventoryRef.doc();
+          batch.set(docRef, { ...b, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+        await batch.commit();
+      }
+    }
+
+    async function initInventory() {
+      try {
+        await seedDefaultBooksIfEmpty();
+        inventoryRef.orderBy("code").onSnapshot((snapshot) => {
+          allBooks = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+          updateStats();
+          renderTable();
+        });
+      } catch (err) {
+        console.error(err);
+        document.getElementById("inventoryBody").innerHTML =
+          `<tr><td colspan="8" style="text-align:center;color:#c62828;">تعذر الاتصال بقاعدة البيانات — تأكدي من وضع قيم firebaseConfig الصحيحة</td></tr>`;
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("totalTitles").textContent = allBooks.length;
+      document.getElementById("totalCopies").textContent = allBooks.reduce((sum, b) => sum + Number(b.quantity || 0), 0);
+      document.getElementById("lowStockCount").textContent = allBooks.filter((b) => Number(b.quantity) > 0 && Number(b.quantity) < 5).length;
+      document.getElementById("outOfStockCount").textContent = allBooks.filter((b) => Number(b.quantity) === 0).length;
+    }
+
+    function getStockBadge(qty) {
+      qty = Number(qty);
+      if (qty === 0) return `<span class="badge badge-out">نفد من المخزون</span>`;
+      if (qty < 5) return `<span class="badge badge-low">كمية محدودة</span>`;
+      return `<span class="badge badge-ok">متوفر</span>`;
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const filtered = allBooks.filter((b) =>
+        (b.title || "").toLowerCase().includes(q) ||
+        (b.author || "").toLowerCase().includes(q) ||
+        (b.code || "").toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById("inventoryBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد كتب مطابقة للبحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((b) => `
+        <tr>
+          <td><strong>${b.code || "-"}</strong></td>
+          <td>${b.title}</td>
+          <td>${b.author}</td>
+          <td>${b.category || "-"}</td>
+          <td>${b.price}</td>
+          <td>
+            <div class="qty-controls">
+              <button onclick="changeQty('${b.id}', ${Number(b.quantity) - 1})">-</button>
+              <span class="qty-val">${b.quantity}</span>
+              <button onclick="changeQty('${b.id}', ${Number(b.quantity) + 1})">+</button>
+            </div>
+          </td>
+          <td>${getStockBadge(b.quantity)}</td>
+          <td>
+            <button class="btn btn-sm btn-danger" onclick="deleteBook('${b.id}', '${b.title}')">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("addBookForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newBook = {
+        code: document.getElementById("bookCode").value.trim(),
+        title: document.getElementById("bookTitle").value.trim(),
+        author: document.getElementById("bookAuthor").value.trim(),
+        category: document.getElementById("bookCategory").value,
+        price: Number(document.getElementById("bookPrice").value),
+        quantity: Number(document.getElementById("bookQty").value),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      await inventoryRef.add(newBook);
+      e.target.reset();
+      showToast("تمت إضافة الكتاب إلى المخزون بنجاح");
+    });
+
+    async function changeQty(id, newQty) {
+      if (newQty < 0) return;
+      await inventoryRef.doc(id).update({
+        quantity: newQty,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast("تم تحديث الكمية في المخزون");
+    }
+
+    async function deleteBook(id, title) {
+      if (!confirm(`هل تريدين حذف كتاب "${title}" من المخزون؟`)) return;
+      await inventoryRef.doc(id).delete();
+      showToast("تم حذف الكتاب من المخزون");
+    }
+
+    initInventory();
+  </script>
+</body>
+</html>
